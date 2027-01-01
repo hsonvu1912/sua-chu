@@ -18,7 +18,7 @@ button:active:not(:disabled){transform:scale(.97)}button:disabled{opacity:.45;cu
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 18px 0;min-height:56px}
 header b{font-size:30px;line-height:1;letter-spacing:-.0168em}
 #tab{display:flex;padding:3px;border-radius:22px;background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1))}
-#tab button{background:none;min-height:38px;padding:4px 16px;border-radius:19px}#tab button[aria-pressed=true]{background:var(--to);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+#tab button{background:none;min-height:38px;padding:4px clamp(9px,3.4vw,16px);white-space:nowrap;border-radius:19px}#tab button[aria-pressed=true]{background:var(--to);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 h1{font:700 22px/1.2 C,sans-serif;letter-spacing:-.01em;margin:14px 18px 0;text-wrap:balance}
 #trong{margin:auto;padding:24px;max-width:22em;font-size:20px;line-height:1.4;text-align:center;text-wrap:balance}
 .hai{flex:1;display:flex;flex-direction:column}.san{padding:16px 18px 20px}
@@ -37,9 +37,14 @@ textarea:focus-visible{outline-offset:-1px;outline-width:2px}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--nhan)}
 .thanh{position:sticky;bottom:0;margin:auto -18px 0;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:var(--to);border-top:1px solid light-dark(rgba(0,0,0,.07),rgba(255,255,255,.08))}
 .nut{display:flex;gap:10px}.nut button{flex:1;min-height:50px;border-radius:25px;padding:8px 12px}.nut .chinh{flex:1.35}
-#bao,#bao-bai{color:var(--mo);font-size:14px;line-height:1.35;margin:0;text-align:center;text-wrap:balance}#bao:not(:empty),#bao-bai:not(:empty){margin-bottom:9px}
-#viet{display:flex;flex-direction:column;flex:1;margin-top:18px}#viet .tam{width:100%}.ngu+.ngu{margin-top:18px;padding-top:18px;border-top:1px solid light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1))}
-#b-tv,#b-ta{font-weight:700;font-size:21px;line-height:1.25}#b-v,#b-a{line-height:1.55}
+#bao,#bao-bai,#bao-dang{color:var(--mo);font-size:14px;line-height:1.35;margin:0;text-align:center;text-wrap:balance}#bao:not(:empty),#bao-bai:not(:empty),#bao-dang:not(:empty){margin-bottom:9px}
+.trang{display:flex;flex-direction:column;flex:1;margin-top:18px}.trang .tam{width:100%}.ngu+.ngu{margin-top:18px;padding-top:18px;border-top:1px solid light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1))}
+#b-tv,#b-ta{font-weight:700;font-size:21px;line-height:1.25}#o-bai textarea{line-height:1.55}#b-tv,#b-ta{line-height:1.25!important}.dem{display:block;text-align:right;margin-top:5px;font-size:13px}.qua{color:light-dark(#b3261e,#ff9d94)!important;font-weight:700}
+.kenh{display:flex;align-items:center;gap:13px;min-height:54px;margin:0;color:var(--ink);font-size:17px;border-bottom:1px solid light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));cursor:pointer}.kenh:last-child{border:0}.kenh small{margin-left:auto;color:var(--mo);font-size:14px}
+.kenh input{appearance:none;flex:none;width:28px;height:28px;margin:0;border-radius:9px;background:var(--o);display:grid;place-items:center;cursor:pointer}.kenh input:checked{background:var(--nhan)}.kenh input:checked::after{content:"";width:13px;height:7px;border:solid var(--tren);border-width:0 0 3px 3px;rotate:-45deg;translate:0 -2px}
+#gio{display:grid;grid-template-columns:1fr 1fr;gap:9px}#gio button{padding:10px 12px;border-radius:16px;min-height:62px;line-height:1.25;text-align:left;font-size:14px;color:var(--mo)}#gio button b{display:block;font-size:20px;color:var(--ink)}#gio button[aria-pressed=true],#gio button[aria-pressed=true] b{background:var(--nhan);color:var(--tren)}
+.muc+.muc{margin-top:22px}input[type=datetime-local]{display:block;width:100%;margin-top:5px;font:inherit;font-size:17px;color:var(--ink);background:var(--o);border:0;border-radius:14px;padding:11px 15px;min-height:50px;-webkit-appearance:none}#gio-khac{margin:14px 0 0}#xet{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--mo)}
+#lich{margin-bottom:22px}#lich b{display:block;font-size:26px;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}#lich p{margin:8px 0 0;color:var(--mo);line-height:1.45}#lich a{color:var(--nhan);font-weight:700}
 dialog{border:0;padding:18px;border-radius:26px;background:var(--to);color:var(--ink);width:min(94vw,460px);max-height:88dvh}dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog p{margin:12px 0 0;font-size:14px;color:var(--mo);text-align:center}
 #anhxong{display:grid;gap:10px;margin-top:14px}#anhxong:has(img+img){grid-template-columns:1fr 1fr}
@@ -49,10 +54,10 @@ dialog img{display:block;width:100%;border-radius:4px;box-shadow:0 0 0 1px rgba(
 dialog{margin-bottom:0;width:100%;max-width:100%;border-radius:26px 26px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
 @media(min-width:800px){header{padding:20px 32px 0}h1{font-size:30px;margin:14px 32px 0}
 .hai{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,1fr);gap:0;align-items:stretch}.san{padding:24px 32px 32px;align-self:start;position:sticky;top:0}#to{width:min(100%,46dvh)}#nho button{flex-basis:68px}
-.tam{margin-top:24px;border-radius:26px 0 0 0;padding:26px 32px 0}.thanh{margin:auto -32px 0;padding:14px 32px 20px}#viet{align-items:center}#viet .tam{max-width:760px;border-radius:26px 26px 0 0}dialog{width:min(94vw,520px)}}
+.tam{margin-top:24px;border-radius:26px 0 0 0;padding:26px 32px 0}.thanh{margin:auto -32px 0;padding:14px 32px 20px}.trang{align-items:center}.trang .tam{max-width:760px;border-radius:26px 26px 0 0}dialog{width:min(94vw,520px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}button:active{transform:none!important}}
 </style></head><body><main>
-<header><b>màumè</b><div id="tab" role="group" aria-label="Chọn phần cần sửa" hidden><button id="tab-anh" aria-pressed="true">Ảnh</button><button id="tab-bai" aria-pressed="false">Bài viết</button></div></header>
+<header><b>màumè</b><div id="tab" role="group" aria-label="Chọn phần cần sửa" hidden><button id="tab-anh" aria-pressed="true">Ảnh</button><button id="tab-bai" aria-pressed="false">Bài viết</button><button id="tab-dang" aria-pressed="false" hidden>Lên lịch</button></div></header>
 <h1 id="ten"></h1>
 <p id="trong" hidden>Mở trang này từ Discord: bấm "Sửa bài viết và ảnh" ở cuối mỗi bài trong kênh marketing.</p>
 <div class="hai">
@@ -60,10 +65,12 @@ dialog{margin-bottom:0;width:100%;max-width:100%;border-radius:26px 26px 0 0;pad
 <div class="tam"><div class="dong"><span id="dem"></span><button id="cu" hidden>Trả chữ cũ</button></div><div id="chu"></div>
 <div class="thanh"><p id="bao" role="status">Đang mở ảnh…</p><div class="nut"><button id="luu">Lưu ảnh này</button><button class="chinh" id="het">Lưu cả bài</button></div></div></div>
 </div>
-<section id="viet" hidden><div class="tam"><div id="o-bai">
-<div class="ngu"><div class="dong"><h2>Tiếng Việt</h2><button id="chep-v" aria-label="Chép tiếng Việt">Chép</button></div><div id="bai-v"></div></div>
-<div class="ngu" id="ngu-a"><div class="dong"><h2>Tiếng Anh</h2><button id="chep-a" aria-label="Chép tiếng Anh">Chép</button></div><div id="bai-a"></div></div></div>
-<div class="thanh"><p id="bao-bai" role="status"></p><div class="nut"><button id="cu-bai" hidden>Trả bài cũ</button><button class="chinh" id="chep">Chép cả bài</button></div></div></div></section></main>
+<section id="viet" class="trang" hidden><div class="tam"><div id="o-bai"></div>
+<div class="thanh"><p id="bao-bai" role="status"></p><div class="nut"><button id="cu-bai" hidden>Trả bài cũ</button><button class="chinh" id="chep">Chép cả bài</button></div></div></div></section>
+<section id="dang" class="trang" hidden><div class="tam"><div id="lich" hidden></div>
+<div id="form"><div class="muc"><div class="dong"><h2>Kênh</h2></div><div id="kenh"></div></div>
+<div class="muc"><div class="dong"><h2>Giờ đăng</h2></div><div id="gio" role="group" aria-label="Giờ nên đăng"></div><label id="gio-khac">Hoặc chọn giờ khác<input type="datetime-local" id="gio-tu"></label><p id="xet" role="status"></p></div></div>
+<div class="thanh"><p id="bao-dang" role="status"></p><div class="nut"><button id="huy" hidden>Huỷ lịch</button><button class="chinh" id="chot" disabled>Chọn giờ đăng</button></div></div></div></section></main>
 <dialog id="xem" aria-label="Ảnh đã xong"><div class="nut"><button id="dong">Đóng</button><button class="chinh" id="cat" autofocus>Lưu vào máy</button></div><p>Hoặc giữ tay vào từng ảnh rồi chọn Lưu vào Ảnh.</p><div id="anhxong"></div></dialog>
 <script src="ve.js"></script>
 <script>{
@@ -82,6 +89,12 @@ async function giai(h) {
     return JSON.parse(new TextDecoder().decode(new Uint8Array(ra, n)));
   }
   return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+}
+// Link "2.<mã bài>.<chìa khoá>": bài nằm ở bot, kèm ba bản chữ và lịch đăng. Chìa khoá chỉ gửi cho bot.
+const BOT = 'https://ig-media.maume.asia/bai-viet/'; let MA = '', CHIA = '';
+async function bot(duong = '', than) {
+  let r; try { r = await fetch(BOT + MA + duong, {method: than === undefined ? 'GET' : 'POST', headers: {Authorization: 'Bearer ' + CHIA}, body: than instanceof Blob ? than : than && JSON.stringify(than)}); } catch { throw Error('Mất mạng, thử lại nhé.'); }
+  const d = await r.json().catch(() => ({})); if (!r.ok) throw Error(d.loi || 'Bot đang bận, thử lại sau một phút.'); return d;
 }
 const NOI = ['upload.wikimedia.org', 'thumb.wikimedia.org', 'live.staticflickr.com', 'images.unsplash.com', 'images.pexels.com'];
 function dia(k, lan = 0) {  // chỉ nhận ảnh Drive của shop và các kho ảnh mở
@@ -113,7 +126,7 @@ function moAnh(j) {
   if (!ds.length) { const p = document.createElement('p'); p.textContent = 'Ảnh này không có chữ để sửa.'; ds.push(p); }
   $('chu').replaceChildren(...ds); veLai();
 }
-const xuat = j => new Promise((ok, hong) => { const c = document.createElement('canvas'); veVao(c, j, 2);
+const xuat = (j, S = 2) => new Promise((ok, hong) => { const c = document.createElement('canvas'); veVao(c, j, S);
   c.toBlob(b => { c.width = c.height = 0; b ? ok(new File([b], `${B.tep}-${j + 1}.jpg`, {type: 'image/jpeg'})) : hong(Error()); }, 'image/jpeg', .93); });
 async function catVaoMay() {  // điện thoại: bảng chia sẻ có mục Lưu hình ảnh; máy tính: tải tệp về
   if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files: xong})) {
@@ -140,16 +153,21 @@ function tach() {
   return {tv: B.t, v: sach(v), ta: m ? sach(m[1]) : '', a: m ? sach(m[2]) : ''};
 }
 const caoO = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
-let gocBai = {};
+let gocBai = {}, PHAN = [];  // PHAN: [tên phần, [[ô, nhãn], …]]
+const KENH = {ig: ['Instagram', 2200], threads: ['Threads', 500], fb: ['Facebook', 5000]};
 const bai = k => sua.bai?.[k] ?? gocBai[k];
+const ghep = ks => ks.map(bai).filter(x => x?.trim()).join('\n\n');
 function veBai() {
   $('cu-bai').hidden = !sua.bai;
-  for (const [cho, ds] of [['bai-v', [['tv', 'Tiêu đề'], ['v', 'Nội dung']]], ['bai-a', [['ta', 'Tiêu đề'], ['a', 'Nội dung']]]]) $(cho).replaceChildren(...ds.filter(([k]) => gocBai[k]).map(([k, ten]) => {
-    const l = document.createElement('label'), t = document.createElement('textarea'); t.id = 'b-' + k; t.rows = 1; t.value = bai(k);
-    t.oninput = () => { (sua.bai ||= {})[k] = t.value; cat(); caoO(t); $('cu-bai').hidden = false; $('bao-bai').textContent = ''; }; l.append(ten, t); return l; }));
+  $('o-bai').replaceChildren(...PHAN.map(([tenPhan, ds]) => {
+    const p = document.createElement('div'), d = document.createElement('div'), h = document.createElement('h2'), n = document.createElement('button'); p.className = 'ngu'; d.className = 'dong';
+    h.textContent = tenPhan; n.textContent = 'Chép'; n.ariaLabel = 'Chép bản ' + tenPhan; n.onclick = () => chep(ds.map(x => x[0]), n); d.append(h, n);
+    p.append(d, ...ds.map(([k, ten]) => { const l = document.createElement('label'), t = document.createElement('textarea'), tran = KENH[k]?.[1], dem = document.createElement('span');
+      const so = () => { const c = t.value.trim().length; dem.textContent = k === 'threads' || c > tran ? `${c}/${tran} ký tự` : ''; dem.className = c > tran ? 'dem qua' : 'dem'; };
+      t.id = 'b-' + k; t.rows = 1; t.value = bai(k); if (!ten) t.ariaLabel = tenPhan;
+      t.oninput = () => { (sua.bai ||= {})[k] = t.value; cat(); caoO(t); $('cu-bai').hidden = false; $('bao-bai').textContent = ''; if (tran) so(); }; l.append(ten, t); if (tran) { so(); l.append(dem); } return l; })); return p; }));
   document.querySelectorAll('#o-bai textarea').forEach(caoO);
 }
-const ghep = ks => ks.map(bai).filter(x => x?.trim()).join('\n\n');
 async function chep(ks, nut) {
   const t = ghep(ks);
   try { await navigator.clipboard.writeText(t); }
@@ -157,32 +175,69 @@ async function chep(ks, nut) {
   $('bao-bai').textContent = 'Đã chép, mở chỗ đăng bài rồi dán vào.';
   const cu = nut.dataset.ten ||= nut.textContent; nut.textContent = 'Đã chép'; setTimeout(() => { nut.textContent = cu; }, 1800);
 }
-function phan(viet) {
-  $('viet').hidden = !viet; document.querySelector('.hai').hidden = viet;
-  $('tab-bai').setAttribute('aria-pressed', viet); $('tab-anh').setAttribute('aria-pressed', !viet); if (viet) veBai();
+function phan(p) {
+  $('viet').hidden = p !== 'bai'; $('dang').hidden = p !== 'dang'; document.querySelector('.hai').hidden = p !== 'anh';
+  for (const k of ['anh', 'bai', 'dang']) $('tab-' + k).setAttribute('aria-pressed', k === p); if (p === 'bai') veBai(); if (p === 'dang') veDang(); scrollTo(0, 0);
 }
-$('tab-anh').onclick = () => phan(false); $('tab-bai').onclick = () => phan(true);
-for (const [k, ks] of [['chep', ['tv', 'v', 'ta', 'a']], ['chep-v', ['tv', 'v']], ['chep-a', ['ta', 'a']]]) $(k).onclick = () => chep(ks, $(k));
+for (const k of ['anh', 'bai', 'dang']) $('tab-' + k).onclick = () => phan(k);
+$('chep').onclick = () => (B.chu ? phan('dang') : chep(PHAN.flatMap(x => x[1].map(y => y[0])), $('chep')));
 $('cu-bai').onclick = () => { delete sua.bai; cat(); veBai(); $('bao-bai').textContent = 'Đã trả bài về như cũ.'; };
+// Phần lên lịch: bot gợi giờ né drop, người bấm chốt thì mới có lịch
+let lich = null, dsGio = [], gioChon = '', lan = '', ban = false, hongAnh = false;
+const chonKenh = new Set(Object.keys(KENH)), baoDang = t => { $('bao-dang').textContent = t; };
+function veDang() {
+  const t = lich?.trangThai, cho = t === 'hen' || t === 'dang', xong = t === 'xong', L = $('lich'); L.hidden = !lich; $('form').hidden = cho || xong;
+  if (lich) {
+    const b = document.createElement('b'), ps = []; b.textContent = {hen: 'Sẽ đăng lúc ' + lich.noi, dang: 'Đang đăng…', xong: 'Đã đăng'}[t] || 'Chưa đăng được';
+    const dong = (...x) => { const p = document.createElement('p'); p.append(...x); ps.push(p); };
+    if (t === 'hen') { dong(lich.kn.map(k => KENH[k][0]).join(', ')); if (lich.ghiChu) dong(lich.ghiChu); dong('Muốn sửa chữ hay ảnh thì huỷ lịch, sửa xong rồi chốt lại.'); }
+    else if (t === 'loi') dong(lich.ghiChu || 'Chọn giờ khác rồi chốt lại.');
+    if (t !== 'hen') for (const k of lich.kn) { const v = lich.kenh[k]; if (!v.link && t === 'loi') continue; if (v.link) { const a = document.createElement('a'); a.href = v.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Xem trên ' + KENH[k][0]; dong(a); } else dong(`${KENH[k][0]}: ${v.tin}`); }
+    L.replaceChildren(b, ...ps);
+  }
+  $('kenh').replaceChildren(...Object.entries(KENH).map(([k, [ten, tran]]) => { const l = document.createElement('label'), i = document.createElement('input'), n = document.createElement('small'), c = bai(k).trim().length;
+    l.className = 'kenh'; i.type = 'checkbox'; i.checked = chonKenh.has(k); i.onchange = () => { i.checked ? chonKenh.add(k) : chonKenh.delete(k); nutChot(); }; n.textContent = !c ? 'đang trống' : c > tran ? `${c} ký tự, quá ${c - tran}` : `${c} ký tự`; if (!c || c > tran) n.className = 'qua'; l.append(i, ten, n); return l; }));
+  $('gio').replaceChildren(...dsGio.map(g => { const n = document.createElement('button'), b = document.createElement('b'), [gio, ...ngay] = g.noi.split(' '); b.textContent = gio; n.append(b, ngay.join(' ')); n.setAttribute('aria-pressed', g.gio === gioChon); n.onclick = () => { gioChon = g.gio; $('gio-tu').value = ''; $('xet').textContent = ''; lan = ''; veDang(); }; return n; }));
+  $('huy').hidden = t !== 'hen'; $('chot').hidden = cho || xong; $('chot').closest('.thanh').hidden = xong || t === 'dang'; nutChot();
+}
+function nutChot() {
+  const sai = [...chonKenh].filter(k => { const c = bai(k).trim().length; return !c || c > KENH[k][1]; }), g = dsGio.find(x => x.gio === gioChon);
+  $('chot').disabled = ban || !gioChon || !chonKenh.size || sai.length > 0 || hongAnh || !B.san; $('huy').disabled = ban;
+  $('chot').textContent = gioChon ? 'Chốt ' + (g ? g.noi : gioChon.slice(11) + ', ' + gioChon.slice(8, 10) + '/' + +gioChon.slice(5, 7)) : 'Chọn giờ đăng';
+  if (!ban) baoDang(lich && lich.trangThai !== 'loi' ? '' : hongAnh ? 'Có ảnh chưa tải được, tải lại trang rồi chốt nhé.' : sai.length ? `Bản ${sai.map(k => KENH[k][0]).join(', ')} ${bai(sai[0]).trim() ? 'đang dài quá' : 'đang trống'}, sửa ở mục Bài viết.` : '');
+}
+$('gio-tu').onchange = async () => {
+  const g = $('gio-tu').value; gioChon = ''; lan = ''; veDang(); $('xet').textContent = ''; if (!g) return;
+  try { const r = await bot('/xet?gio=' + encodeURIComponent(g)); if ($('gio-tu').value !== g) return; $('xet').textContent = r.lyDo; $('xet').className = r.muc === 'cam' ? 'qua' : ''; if (r.muc !== 'cam') { gioChon = g; nutChot(); } $('xet').scrollIntoView({block: 'center'}); } catch (e) { $('xet').textContent = e.message; }
+};
+$('chot').onclick = async () => {
+  ban = true; nutChot(); lan ||= crypto.randomUUID().slice(0, 8);  // mất mạng giữa chừng bấm lại thì bot vẫn hiểu là một lần chốt
+  try {
+    const tep = []; for (const j of B.bo.keys()) { baoDang(`Đang gửi ảnh ${j + 1}/${B.bo.length}…`); tep.push((await bot('/anh', await xuat(j, 4 / 3))).tep); }
+    baoDang('Đang chốt giờ…'); ({lich} = await bot('/chot', {lan, gio: gioChon, kenh: [...chonKenh], chu: Object.fromEntries(Object.keys(KENH).map(k => [k, bai(k)])), tep})); lan = ''; ban = false; veDang();
+  } catch (e) { ban = false; nutChot(); baoDang(e.message); }
+};
+$('huy').onclick = async () => { ban = true; nutChot(); baoDang('Đang huỷ…'); try { await bot('/huy', {}); ({lich, gio: dsGio} = await bot()); gioChon = ''; ban = false; veDang(); baoDang('Đã huỷ lịch.'); } catch (e) { ban = false; nutChot(); baoDang(e.message); } };
 // Vuốt ngang trên ảnh để đổi ảnh, chạm vào ảnh để sửa chữ của ảnh đó
 const doi = b => { const n = ia + b; if (B && B.bo[n]) moAnh(n); };
 let x0 = 0, y0 = 0, vuot = false;
 $('to').addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; vuot = false; $('to').setPointerCapture(e.pointerId); });
 $('to').addEventListener('pointerup', e => { const x = e.clientX - x0; if (Math.abs(x) > 36 && Math.abs(x) > Math.abs(e.clientY - y0) * 1.3) { vuot = true; doi(x < 0 ? 1 : -1); } });
 $('to').onclick = () => { if (!vuot) $('chu').querySelector('textarea')?.focus(); };
-addEventListener('keydown', e => { if (!$('xem').open && $('viet').hidden && !e.target.closest?.('textarea,input')) { if (e.key === 'ArrowRight') doi(1); if (e.key === 'ArrowLeft') doi(-1); } });
+addEventListener('keydown', e => { if (!$('xem').open && !document.querySelector('.hai').hidden && !e.target.closest?.('textarea,input')) { if (e.key === 'ArrowRight') doi(1); if (e.key === 'ArrowLeft') doi(-1); } });
 async function chay() {
   const h = location.hash.slice(1), hai = document.querySelector('.hai');
   hai.hidden = !h; $('trong').hidden = !!h; $('ten').hidden = !h; if (!h) return;
   hai.classList.add('tai');
   $('luu').disabled = $('het').disabled = true; bao('Đang mở ảnh…');
-  try { B = await giai(h); } catch { hai.hidden = true; $('ten').hidden = true; $('trong').hidden = false; $('trong').textContent = 'Link này bị thiếu hoặc hỏng. Bấm lại link ở cuối bài trong Discord nhé.'; return; }
+  try { if (h.startsWith('2.')) { [, MA, CHIA] = h.split('.'); const d = await bot(); B = d.bai; lich = d.lich; dsGio = d.gio; } else B = await giai(h); } catch (e) { hai.hidden = true; $('ten').hidden = true; $('trong').hidden = false; $('trong').textContent = MA ? e.message : 'Link này bị thiếu hoặc hỏng. Bấm lại link ở cuối bài trong Discord nhé.'; return; }
   goc = JSON.stringify(B.bo); B.hinh = {}; B.cong = Object.fromEntries(Object.entries(B.mang).map(([k, m]) => [k, `Ảnh: ${m[1]}, ${m[2]}`]));
   B.tep = (B.t || 'maume').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24).replace(/^-|-$/g, '') || 'maume';
   KHOA = 'sua:' + [...h].reduce((p, c) => Math.imul(p, 31) + c.charCodeAt(0) | 0, 7); try { sua = JSON.parse(localStorage.getItem(KHOA) || (B.c && localStorage.getItem(B.c))) || {}; } catch { sua = {}; }
   $('ten').textContent = B.t || 'Sửa bài viết và ảnh'; document.title = B.t || document.title; $('het').textContent = `Lưu cả ${B.bo.length} ảnh`;
   document.documentElement.style.setProperty('--t', TONG[B.bo[0].tong] || '#1c1c1c'); apDung();
-  if (B.b) { gocBai = tach(); $('tab').hidden = false; $('ngu-a').hidden = !gocBai.a; }
+  if (B.chu) { gocBai = B.chu; PHAN = Object.entries(KENH).map(([k, [ten]]) => [ten, [[k, '']]]); $('tab').hidden = $('tab-dang').hidden = false; $('chep').textContent = 'Chọn giờ đăng'; }
+  else if (B.b) { gocBai = tach(); PHAN = [['Tiếng Việt', [['tv', 'Tiêu đề'], ['v', 'Nội dung']]], ['Tiếng Anh', [['ta', 'Tiêu đề'], ['a', 'Nội dung']]]].filter(x => gocBai[x[1][1][0]]); $('tab').hidden = false; }
   await Promise.all([document.fonts.load('700 40px C', 'Aấ'), document.fonts.load('500 40px C', 'Aấ')]);
   $('nho').replaceChildren(...B.bo.map((_, j) => { const n = document.createElement('button'), c = document.createElement('canvas'); c.width = 270; c.height = 338;
     n.setAttribute('aria-label', 'Ảnh ' + (j + 1)); n.append(c); n.onclick = () => moAnh(j); return n; }));
@@ -193,6 +248,7 @@ async function chay() {
   } catch { hong++; } };
   await Promise.all([mot(), mot(), mot()]);
   hai.classList.remove('tai'); $('luu').disabled = $('het').disabled = hong > 0; bao(hong ? 'Có ảnh chưa tải được, kiểm mạng rồi tải lại trang nhé.' : '');
+  B.san = true; hongAnh = hong > 0; if (B.chu) { nutChot(); if (lich) phan('dang'); }
 }
 addEventListener('hashchange', () => location.reload());
 chay();
