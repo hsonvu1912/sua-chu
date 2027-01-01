@@ -38,7 +38,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--nhan)}
 .thanh{position:sticky;bottom:0;margin:auto -18px 0;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:var(--to);border-top:1px solid light-dark(rgba(0,0,0,.07),rgba(255,255,255,.08))}
 .nut{display:flex;gap:10px}.nut button{flex:1;min-height:50px;border-radius:25px;padding:8px 12px}.nut .chinh{flex:1.35}
 #bao,#bao-bai,#bao-dang{color:var(--mo);font-size:14px;line-height:1.35;margin:0;text-align:center;text-wrap:balance}#bao:not(:empty),#bao-bai:not(:empty),#bao-dang:not(:empty){margin-bottom:9px}
-.trang{display:flex;flex-direction:column;flex:1;margin-top:18px}.trang .tam{width:100%}.ngu+.ngu{margin-top:18px;padding-top:18px;border-top:1px solid light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1))}
+.trang{display:flex;flex-direction:column;flex:1;margin-top:18px}.trang .tam{width:100%}#tach{margin:22px 0 6px;padding-top:18px;border-top:1px solid light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1))}#tach p{margin:12px 0 0;padding:13px 15px;border-radius:14px;background:var(--o);white-space:pre-line;font-size:15px;line-height:1.5}#tach p.qua{background:none;padding:0 2px}#tach b{display:block;font-size:13px;color:var(--mo);margin-bottom:5px}.ngu+.ngu{margin-top:18px;padding-top:18px;border-top:1px solid light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1))}
 #b-tv,#b-ta{font-weight:700;font-size:21px;line-height:1.25}#o-bai textarea{line-height:1.55}#b-tv,#b-ta{line-height:1.25!important}.dem{display:block;text-align:right;margin-top:5px;font-size:13px}.qua{color:light-dark(#b3261e,#ff9d94)!important;font-weight:700}
 .kenh{display:flex;align-items:center;gap:13px;min-height:54px;margin:0;color:var(--ink);font-size:17px;border-bottom:1px solid light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));cursor:pointer}.kenh:last-child{border:0}.kenh small{margin-left:auto;color:var(--mo);font-size:14px}
 .kenh input{appearance:none;flex:none;width:28px;height:28px;margin:0;border-radius:9px;background:var(--o);display:grid;place-items:center;cursor:pointer}.kenh input:checked{background:var(--nhan)}.kenh input:checked::after{content:"";width:13px;height:7px;border:solid var(--tren);border-width:0 0 3px 3px;rotate:-45deg;translate:0 -2px}
@@ -65,7 +65,7 @@ dialog{margin-bottom:0;width:100%;max-width:100%;border-radius:26px 26px 0 0;pad
 <div class="tam"><div class="dong"><span id="dem"></span><button id="cu" hidden>Trả chữ cũ</button></div><div id="chu"></div>
 <div class="thanh"><p id="bao" role="status">Đang mở ảnh…</p><div class="nut"><button id="luu">Lưu ảnh này</button><button class="chinh" id="het">Lưu cả bài</button></div></div></div>
 </div>
-<section id="viet" class="trang" hidden><div class="tam"><div id="o-bai"></div>
+<section id="viet" class="trang" hidden><div class="tam"><div id="o-bai"></div><div id="tach" hidden></div>
 <div class="thanh"><p id="bao-bai" role="status"></p><div class="nut"><button id="cu-bai" hidden>Trả bài cũ</button><button class="chinh" id="chep">Chép cả bài</button></div></div></div></section>
 <section id="dang" class="trang" hidden><div class="tam"><div id="lich" hidden></div>
 <div id="form"><div class="muc"><div class="dong"><h2>Kênh</h2></div><div id="kenh"></div></div>
@@ -73,6 +73,7 @@ dialog{margin-bottom:0;width:100%;max-width:100%;border-radius:26px 26px 0 0;pad
 <div class="thanh"><p id="bao-dang" role="status"></p><div class="nut"><button id="huy" hidden>Huỷ lịch</button><button class="chinh" id="chot" disabled>Chọn giờ đăng</button></div></div></div></section></main>
 <dialog id="xem" aria-label="Ảnh đã xong"><div class="nut"><button id="dong">Đóng</button><button class="chinh" id="cat" autofocus>Lưu vào máy</button></div><p>Hoặc giữ tay vào từng ảnh rồi chọn Lưu vào Ảnh.</p><div id="anhxong"></div></dialog>
 <script src="ve.js"></script>
+<script src="tach-threads.js"></script>
 <script>{
 const $ = i => document.getElementById(i), bao = t => { $('bao').textContent = t; };
 let B = null, goc = '', KHOA = '', sua = {}, ia = 0, xong = [];  // sua: {số ảnh: {ô: chữ}}
@@ -90,7 +91,7 @@ async function giai(h) {
   }
   return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
 }
-// Link "2.<mã bài>.<chìa khoá>": bài nằm ở bot, kèm ba bản chữ và lịch đăng. Chìa khoá chỉ gửi cho bot.
+// Link "2.<mã bài>.<chìa khoá>": bài nằm ở bot, kèm nội dung và lịch đăng. Chìa khoá chỉ gửi cho bot.
 const BOT = 'https://ig-media.maume.asia/bai-viet/'; let MA = '', CHIA = '';
 async function bot(duong = '', than) {
   let r; try { r = await fetch(BOT + MA + duong, {method: than === undefined ? 'GET' : 'POST', headers: {Authorization: 'Bearer ' + CHIA}, body: than instanceof Blob ? than : than && JSON.stringify(than)}); } catch { throw Error('Mất mạng, thử lại nhé.'); }
@@ -154,7 +155,7 @@ function tach() {
 }
 const caoO = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
 let gocBai = {}, PHAN = [];  // PHAN: [tên phần, [[ô, nhãn], …]]
-const KENH = {ig: ['Instagram', 2200], threads: ['Threads', 500], fb: ['Facebook', 5000]};
+const KENH = {ig: 'Instagram', threads: 'Threads', fb: 'Facebook'}, TRAN = 2200;  // Instagram cho tối đa 2200 ký tự
 const bai = k => sua.bai?.[k] ?? gocBai[k];
 const ghep = ks => ks.map(bai).filter(x => x?.trim()).join('\n\n');
 function veBai() {
@@ -162,11 +163,19 @@ function veBai() {
   $('o-bai').replaceChildren(...PHAN.map(([tenPhan, ds]) => {
     const p = document.createElement('div'), d = document.createElement('div'), h = document.createElement('h2'), n = document.createElement('button'); p.className = 'ngu'; d.className = 'dong';
     h.textContent = tenPhan; n.textContent = 'Chép'; n.ariaLabel = 'Chép bản ' + tenPhan; n.onclick = () => chep(ds.map(x => x[0]), n); d.append(h, n);
-    p.append(d, ...ds.map(([k, ten]) => { const l = document.createElement('label'), t = document.createElement('textarea'), tran = KENH[k]?.[1], dem = document.createElement('span');
-      const so = () => { const c = t.value.trim().length; dem.textContent = k === 'threads' || c > tran ? `${c}/${tran} ký tự` : ''; dem.className = c > tran ? 'dem qua' : 'dem'; };
+    p.append(d, ...ds.map(([k, ten]) => { const l = document.createElement('label'), t = document.createElement('textarea'), dem = document.createElement('span');
+      const so = () => { const c = t.value.trim().length; dem.textContent = c > TRAN ? `${c}/${TRAN} ký tự` : ''; dem.className = 'dem qua'; veTach(); };
       t.id = 'b-' + k; t.rows = 1; t.value = bai(k); if (!ten) t.ariaLabel = tenPhan;
-      t.oninput = () => { (sua.bai ||= {})[k] = t.value; cat(); caoO(t); $('cu-bai').hidden = false; $('bao-bai').textContent = ''; if (tran) so(); }; l.append(ten, t); if (tran) { so(); l.append(dem); } return l; })); return p; }));
+      t.oninput = () => { (sua.bai ||= {})[k] = t.value; cat(); caoO(t); $('cu-bai').hidden = false; $('bao-bai').textContent = ''; if (B.chu) so(); }; l.append(ten, t); if (B.chu) l.append(dem); return l; })); return p; }));
+  veTach();
   document.querySelectorAll('#o-bai textarea').forEach(caoO);
+}
+function veTach() {  // cho xem trước Threads sẽ tách bài ra sao
+  const o = $('tach'); o.hidden = !B.chu; if (!B.chu) return;
+  const ds = tachThreads(bai('chung')), h = document.createElement('h2'); h.textContent = 'Trên Threads';
+  o.replaceChildren(h, ...(ds.length > 1 ? ds : []).map((x, i) => { const p = document.createElement('p'), b = document.createElement('b'); b.textContent = i ? 'Bình luận ' + i : 'Bài chính'; p.append(b, x); return p; }));
+  if (ds.length < 2) { const p = document.createElement('p'); p.textContent = 'Bài đủ ngắn, đăng nguyên.'; o.append(p); }
+  else if (!coBl) { const p = document.createElement('p'); p.className = 'qua'; p.textContent = 'Bot chưa có quyền viết bình luận trên Threads. Đăng xong bot sẽ nhắn các phần này vào Discord để dán tay.'; o.append(p); }
 }
 async function chep(ks, nut) {
   const t = ghep(ks);
@@ -183,28 +192,28 @@ for (const k of ['anh', 'bai', 'dang']) $('tab-' + k).onclick = () => phan(k);
 $('chep').onclick = () => (B.chu ? phan('dang') : chep(PHAN.flatMap(x => x[1].map(y => y[0])), $('chep')));
 $('cu-bai').onclick = () => { delete sua.bai; cat(); veBai(); $('bao-bai').textContent = 'Đã trả bài về như cũ.'; };
 // Phần lên lịch: bot gợi giờ né drop, người bấm chốt thì mới có lịch
-let lich = null, dsGio = [], gioChon = '', lan = '', ban = false, hongAnh = false;
+let coBl = true, lich = null, dsGio = [], gioChon = '', lan = '', ban = false, hongAnh = false;
 const chonKenh = new Set(Object.keys(KENH)), baoDang = t => { $('bao-dang').textContent = t; };
 function veDang() {
   const t = lich?.trangThai, cho = t === 'hen' || t === 'dang', xong = t === 'xong', L = $('lich'); L.hidden = !lich; $('form').hidden = cho || xong;
   if (lich) {
     const b = document.createElement('b'), ps = []; b.textContent = {hen: 'Sẽ đăng lúc ' + lich.noi, dang: 'Đang đăng…', xong: 'Đã đăng'}[t] || 'Chưa đăng được';
     const dong = (...x) => { const p = document.createElement('p'); p.append(...x); ps.push(p); };
-    if (t === 'hen') { dong(lich.kn.map(k => KENH[k][0]).join(', ')); if (lich.ghiChu) dong(lich.ghiChu); dong('Muốn sửa chữ hay ảnh thì huỷ lịch, sửa xong rồi chốt lại.'); }
+    if (t === 'hen') { dong(lich.kn.map(k => KENH[k]).join(', ')); if (lich.ghiChu) dong(lich.ghiChu); dong('Muốn sửa chữ hay ảnh thì huỷ lịch, sửa xong rồi chốt lại.'); }
     else if (t === 'loi') dong(lich.ghiChu || 'Chọn giờ khác rồi chốt lại.');
-    if (t !== 'hen') for (const k of lich.kn) { const v = lich.kenh[k]; if (!v.link && t === 'loi') continue; if (v.link) { const a = document.createElement('a'); a.href = v.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Xem trên ' + KENH[k][0]; dong(a); } else dong(`${KENH[k][0]}: ${v.tin}`); }
+    if (t !== 'hen') for (const k of lich.kn) { const v = lich.kenh[k]; if (!v.link && t === 'loi') continue; if (v.link) { const a = document.createElement('a'); a.href = v.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Xem trên ' + KENH[k]; dong(a); } else dong(`${KENH[k]}: ${v.tin}`); }
     L.replaceChildren(b, ...ps);
   }
-  $('kenh').replaceChildren(...Object.entries(KENH).map(([k, [ten, tran]]) => { const l = document.createElement('label'), i = document.createElement('input'), n = document.createElement('small'), c = bai(k).trim().length;
-    l.className = 'kenh'; i.type = 'checkbox'; i.checked = chonKenh.has(k); i.onchange = () => { i.checked ? chonKenh.add(k) : chonKenh.delete(k); nutChot(); }; n.textContent = !c ? 'đang trống' : c > tran ? `${c} ký tự, quá ${c - tran}` : `${c} ký tự`; if (!c || c > tran) n.className = 'qua'; l.append(i, ten, n); return l; }));
+  $('kenh').replaceChildren(...Object.entries(KENH).map(([k, ten]) => { const l = document.createElement('label'), i = document.createElement('input'), n = document.createElement('small'), bl = tachThreads(bai('chung')).length - 1;
+    l.className = 'kenh'; i.type = 'checkbox'; i.checked = chonKenh.has(k); i.onchange = () => { i.checked ? chonKenh.add(k) : chonKenh.delete(k); nutChot(); }; n.textContent = k === 'threads' && bl ? `bài chính và ${bl} bình luận` : 'nguyên bài'; l.append(i, ten, n); return l; }));
   $('gio').replaceChildren(...dsGio.map(g => { const n = document.createElement('button'), b = document.createElement('b'), [gio, ...ngay] = g.noi.split(' '); b.textContent = gio; n.append(b, ngay.join(' ')); n.setAttribute('aria-pressed', g.gio === gioChon); n.onclick = () => { gioChon = g.gio; $('gio-tu').value = ''; $('xet').textContent = ''; lan = ''; veDang(); }; return n; }));
   $('huy').hidden = t !== 'hen'; $('chot').hidden = cho || xong; $('chot').closest('.thanh').hidden = xong || t === 'dang'; nutChot();
 }
 function nutChot() {
-  const sai = [...chonKenh].filter(k => { const c = bai(k).trim().length; return !c || c > KENH[k][1]; }), g = dsGio.find(x => x.gio === gioChon);
-  $('chot').disabled = ban || !gioChon || !chonKenh.size || sai.length > 0 || hongAnh || !B.san; $('huy').disabled = ban;
+  const c = bai('chung').trim().length, sai = !c || c > TRAN, g = dsGio.find(x => x.gio === gioChon);
+  $('chot').disabled = ban || !gioChon || !chonKenh.size || sai || hongAnh || !B.san; $('huy').disabled = ban;
   $('chot').textContent = gioChon ? 'Chốt ' + (g ? g.noi : gioChon.slice(11) + ', ' + gioChon.slice(8, 10) + '/' + +gioChon.slice(5, 7)) : 'Chọn giờ đăng';
-  if (!ban) baoDang(lich && lich.trangThai !== 'loi' ? '' : hongAnh ? 'Có ảnh chưa tải được, tải lại trang rồi chốt nhé.' : sai.length ? `Bản ${sai.map(k => KENH[k][0]).join(', ')} ${bai(sai[0]).trim() ? 'đang dài quá' : 'đang trống'}, sửa ở mục Bài viết.` : '');
+  if (!ban) baoDang(lich && lich.trangThai !== 'loi' ? '' : hongAnh ? 'Có ảnh chưa tải được, tải lại trang rồi chốt nhé.' : sai ? `Bài ${c ? `dài quá ${c - TRAN} ký tự` : 'đang trống'}, sửa ở mục Bài viết.` : '');
 }
 $('gio-tu').onchange = async () => {
   const g = $('gio-tu').value; gioChon = ''; lan = ''; veDang(); $('xet').textContent = ''; if (!g) return;
@@ -214,7 +223,7 @@ $('chot').onclick = async () => {
   ban = true; nutChot(); lan ||= crypto.randomUUID().slice(0, 8);  // mất mạng giữa chừng bấm lại thì bot vẫn hiểu là một lần chốt
   try {
     const tep = []; for (const j of B.bo.keys()) { baoDang(`Đang gửi ảnh ${j + 1}/${B.bo.length}…`); tep.push((await bot('/anh', await xuat(j, 4 / 3))).tep); }
-    baoDang('Đang chốt giờ…'); ({lich} = await bot('/chot', {lan, gio: gioChon, kenh: [...chonKenh], chu: Object.fromEntries(Object.keys(KENH).map(k => [k, bai(k)])), tep})); lan = ''; ban = false; veDang();
+    baoDang('Đang chốt giờ…'); ({lich} = await bot('/chot', {lan, gio: gioChon, kenh: [...chonKenh], chu: bai('chung'), tep})); lan = ''; ban = false; veDang();
   } catch (e) { ban = false; nutChot(); baoDang(e.message); }
 };
 $('huy').onclick = async () => { ban = true; nutChot(); baoDang('Đang huỷ…'); try { await bot('/huy', {}); ({lich, gio: dsGio} = await bot()); gioChon = ''; ban = false; veDang(); baoDang('Đã huỷ lịch.'); } catch (e) { ban = false; nutChot(); baoDang(e.message); } };
@@ -230,14 +239,14 @@ async function chay() {
   hai.hidden = !h; $('trong').hidden = !!h; $('ten').hidden = !h; if (!h) return;
   hai.classList.add('tai');
   $('luu').disabled = $('het').disabled = true; bao('Đang mở ảnh…');
-  try { if (h.startsWith('2.')) { [, MA, CHIA] = h.split('.'); const d = await bot(); B = d.bai; lich = d.lich; dsGio = d.gio; } else B = await giai(h); } catch (e) { hai.hidden = true; $('ten').hidden = true; $('trong').hidden = false; $('trong').textContent = MA ? e.message : 'Link này bị thiếu hoặc hỏng. Bấm lại link ở cuối bài trong Discord nhé.'; return; }
+  try { if (h.startsWith('2.')) { [, MA, CHIA] = h.split('.'); const d = await bot(); B = d.bai; lich = d.lich; dsGio = d.gio; coBl = d.binhLuan !== false; } else B = await giai(h); } catch (e) { hai.hidden = true; $('ten').hidden = true; $('trong').hidden = false; $('trong').textContent = MA ? e.message : 'Link này bị thiếu hoặc hỏng. Bấm lại link ở cuối bài trong Discord nhé.'; return; }
   goc = JSON.stringify(B.bo); B.hinh = {}; B.cong = Object.fromEntries(Object.entries(B.mang).map(([k, m]) => [k, `Ảnh: ${m[1]}, ${m[2]}`]));
   B.tep = (B.t || 'maume').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24).replace(/^-|-$/g, '') || 'maume';
   KHOA = 'sua:' + [...h].reduce((p, c) => Math.imul(p, 31) + c.charCodeAt(0) | 0, 7); try { sua = JSON.parse(localStorage.getItem(KHOA) || (B.c && localStorage.getItem(B.c))) || {}; } catch { sua = {}; }
   $('ten').textContent = B.t || 'Sửa bài viết và ảnh'; document.title = B.t || document.title; $('het').textContent = `Lưu cả ${B.bo.length} ảnh`;
   document.documentElement.style.setProperty('--t', TONG[B.bo[0].tong] || '#1c1c1c'); apDung();
-  if (B.chu) { gocBai = B.chu; PHAN = Object.entries(KENH).map(([k, [ten]]) => [ten, [[k, '']]]); $('tab').hidden = $('tab-dang').hidden = false; $('chep').textContent = 'Chọn giờ đăng'; }
-  else if (B.b) { gocBai = tach(); PHAN = [['Tiếng Việt', [['tv', 'Tiêu đề'], ['v', 'Nội dung']]], ['Tiếng Anh', [['ta', 'Tiêu đề'], ['a', 'Nội dung']]]].filter(x => gocBai[x[1][1][0]]); $('tab').hidden = false; }
+  if (B.chu) { gocBai = {chung: B.chu}; PHAN = [['Nội dung', [['chung', '']]]]; $('tab').hidden = $('tab-dang').hidden = false; $('chep').textContent = 'Chọn giờ đăng'; }
+  else if (B.b) { gocBai = tach(); PHAN = !gocBai.a ? [['Nội dung', [['v', '']]]] : [['Tiếng Việt', [['tv', 'Tiêu đề'], ['v', 'Nội dung']]], ['Tiếng Anh', [['ta', 'Tiêu đề'], ['a', 'Nội dung']]]].filter(x => gocBai[x[1][1][0]]); $('tab').hidden = false; }
   await Promise.all([document.fonts.load('700 40px C', 'Aấ'), document.fonts.load('500 40px C', 'Aấ')]);
   $('nho').replaceChildren(...B.bo.map((_, j) => { const n = document.createElement('button'), c = document.createElement('canvas'); c.width = 270; c.height = 338;
     n.setAttribute('aria-label', 'Ảnh ' + (j + 1)); n.append(c); n.onclick = () => moAnh(j); return n; }));
