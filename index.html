@@ -52,12 +52,12 @@ async function giai(h) {
   return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
 }
 const NOI = ['upload.wikimedia.org', 'thumb.wikimedia.org', 'live.staticflickr.com', 'images.unsplash.com', 'images.pexels.com'];
-function dia(k) {  // chỉ nhận ảnh Drive của shop và các kho ảnh mở
-  if (B.ma[k]) return `https://lh3.googleusercontent.com/d/${encodeURIComponent(B.ma[k])}=w2160`;
+function dia(k, lan = 0) {  // chỉ nhận ảnh Drive của shop và các kho ảnh mở
+  if (B.ma[k]) return `https://lh3.googleusercontent.com/d/${encodeURIComponent(B.ma[k])}=w${2160 - lan * 10}`;
   const u = new URL(B.mang[k][0]); if (u.protocol !== 'https:' || !NOI.includes(u.hostname)) throw Error('ảnh lạ'); return u.href;
 }
 async function taiAnh(k) {
-  for (let lan = 0; ; lan++) try { const m = new Image(); m.crossOrigin = 'anonymous'; m.src = dia(k); await m.decode(); return m; }
+  for (let lan = 0; ; lan++) try { const m = new Image(); m.crossOrigin = 'anonymous'; m.src = dia(k, lan); await m.decode(); return m; }
     catch (e) { if (lan === 4) throw e; await new Promise(r => setTimeout(r, 800 * 2 ** lan)); }
 }
 function apDung() {  // chép chữ đã sửa vào bộ ảnh
@@ -114,7 +114,10 @@ async function chay() {
     n.setAttribute('aria-label', 'Ảnh ' + (j + 1)); n.append(c); n.onclick = () => moAnh(j); return n; }));
   moAnh(0);
   const can = [...new Set(B.bo.flatMap(anhCua))]; let hong = 0;
-  await Promise.all(can.map(k => taiAnh(k).then(m => { B.hinh[k] = m; B.bo.forEach((a, j) => { if (anhCua(a).includes(k)) veVao($('nho').children[j].firstChild, j, .25); }); if (anhCua(B.bo[ia]).includes(k)) veLai(); }, () => { hong++; })));
+  const mot = async () => { for (let k; (k = can.shift()) !== undefined;) try {  // tải 3 ảnh một lúc, bìa trước; tải dồn thì Google chặn tạm
+    B.hinh[k] = await taiAnh(k); B.bo.forEach((a, j) => { if (anhCua(a).includes(k)) veVao($('nho').children[j].firstChild, j, .25); }); if (anhCua(B.bo[ia]).includes(k)) veLai();
+  } catch { hong++; } };
+  await Promise.all([mot(), mot(), mot()]);
   $('cu').disabled = false; $('luu').disabled = $('het').disabled = hong > 0; bao(hong ? 'Có ảnh chưa tải được, kiểm mạng rồi tải lại trang nhé.' : '');
 }
 addEventListener('hashchange', () => location.reload());
