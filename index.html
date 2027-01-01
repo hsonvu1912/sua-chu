@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
-<title>Sửa chữ trên ảnh</title>
+<title>Sửa bài viết</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -26,19 +26,23 @@ label{display:block;margin-bottom:14px;color:var(--mo);font-size:14px}
 textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:18px;color:var(--ink);background:var(--o);border:0;border-radius:8px;padding:11px 12px;resize:vertical;min-height:48px;field-sizing:content}
 input[type=range]{display:block;width:100%;height:36px;accent-color:var(--nhan)}
 .nut{display:flex;flex-wrap:wrap;gap:10px}
-#bao{min-height:1.5em;color:var(--mo);font-size:14px;margin:10px 0 0}
+#tab{margin-bottom:14px}#viet{max-width:680px}#viet textarea{line-height:1.5}#bao,#bao-bai{min-height:1.5em;color:var(--mo);font-size:14px;margin:10px 0 0}
 dialog{border:0;padding:16px;border-radius:12px;background:var(--bg);color:var(--ink);max-width:min(94vw,460px)}dialog::backdrop{background:rgba(0,0,0,.7)}
 dialog img{display:block;width:100%;margin:10px 0;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}dialog p{margin:10px 0 0;font-size:14px;color:var(--mo)}
 @media(min-width:760px){.hai{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}#to{max-width:100%}}
 </style></head><body><main>
-<header><b>màumè</b><h1 id="ten">Sửa chữ trên ảnh</h1></header>
-<p id="trong" hidden>Trang này mở từ Discord: bấm "Sửa chữ trong ảnh" ở cuối mỗi bài trong kênh marketing.</p>
+<header><b>màumè</b><h1 id="ten">Sửa bài viết và ảnh</h1></header>
+<p id="trong" hidden>Trang này mở từ Discord: bấm "Sửa bài viết và ảnh" ở cuối mỗi bài trong kênh marketing.</p>
+<div id="tab" class="nut" role="group" aria-label="Chọn phần cần sửa" hidden><button id="tab-anh" aria-pressed="true">Ảnh</button><button id="tab-bai" aria-pressed="false">Bài viết</button></div>
 <div class="hai">
 <div><canvas id="to" width="1080" height="1350" role="img" aria-label="Ảnh đang sửa"></canvas><div id="nho" role="group" aria-label="Chọn ảnh"></div></div>
 <div><div id="chu"></div>
 <div class="nut"><button class="chinh" id="luu">Lưu ảnh này</button><button id="het">Lưu cả bài</button><button id="cu">Trả chữ cũ</button></div>
 <p id="bao" role="status">Đang mở ảnh…</p></div>
-</div></main>
+</div>
+<section id="viet" hidden><div id="o-bai"></div>
+<div class="nut"><button class="chinh" id="chep">Chép cả bài</button><button id="chep-v">Chép tiếng Việt</button><button id="chep-a">Chép tiếng Anh</button><button id="cu-bai">Trả chữ cũ</button></div>
+<p id="bao-bai" role="status"></p></section></main>
 <dialog id="xem" aria-label="Ảnh đã xong"><div class="nut"><button class="chinh" id="cat">Lưu vào máy</button><button id="dong">Đóng</button></div><p class="nho">Hoặc giữ tay vào từng ảnh rồi chọn Lưu vào Ảnh.</p><div id="anhxong"></div></dialog>
 <script src="ve.js"></script>
 <script>{
@@ -47,8 +51,15 @@ let B = null, goc = '', KHOA = '', sua = {}, ia = 0, xong = [];  // sua: {số �
 const cat = () => { try { localStorage.setItem(KHOA, JSON.stringify(sua)); } catch {} };
 
 // Link có dạng #<bộ ảnh đã nén>. Phần sau dấu # không gửi lên máy chủ nào.
+// Link mới có "1." ở đầu: nén kèm từ điển. Chèn từ điển thành một khối chưa nén ở trước để trình duyệt giải được, rồi cắt bỏ.
 async function giai(h) {
-  const b = Uint8Array.from(atob(h.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const moi = h.startsWith('1.'); let b = Uint8Array.from(atob(h.slice(moi ? 2 : 0).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  if (moi) {
+    const q = await fetch('tu-dien-1.txt'); if (!q.ok) throw Error('mạng');
+    const t = new Uint8Array(await q.arrayBuffer()), n = t.length;
+    const ra = await new Response(new Blob([new Uint8Array([0, n & 255, n >> 8, ~n & 255, ~n >> 8 & 255]), t, b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+    return JSON.parse(new TextDecoder().decode(new Uint8Array(ra, n)));
+  }
   return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
 }
 const NOI = ['upload.wikimedia.org', 'thumb.wikimedia.org', 'live.staticflickr.com', 'images.unsplash.com', 'images.pexels.com'];
@@ -100,6 +111,35 @@ async function luu(ds) {
 }
 $('luu').onclick = () => luu([ia]); $('het').onclick = () => luu(B.bo.map((_, j) => j)); $('cat').onclick = catVaoMay; $('dong').onclick = () => $('xem').close();
 $('cu').onclick = () => { delete sua[ia]; cat(); apDung(); moAnh(ia); bao('Đã trả chữ cũ cho ảnh này.'); };
+// Phần bài viết: tách tiếng Việt và tiếng Anh, sửa riêng, chép ra chữ thường để dán
+const sach = x => x.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim();
+function tach() {
+  const m = /\n\n\*\*([^\n]+)\*\*\n([\s\S]*)$/.exec(B.b), v = m ? B.b.slice(0, m.index) : B.b;
+  return {tv: B.t, v: sach(v), ta: m ? sach(m[1]) : '', a: m ? sach(m[2]) : ''};
+}
+const caoO = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
+let gocBai = {};
+const bai = k => sua.bai?.[k] ?? gocBai[k];
+function veBai() {
+  $('o-bai').replaceChildren(...[['tv', 'Tiêu đề'], ['v', 'Nội dung'], ['ta', 'Tiêu đề tiếng Anh'], ['a', 'Nội dung tiếng Anh']].filter(([k]) => gocBai[k]).map(([k, ten]) => {
+    const l = document.createElement('label'), t = document.createElement('textarea'); t.id = 'b-' + k; t.rows = 1; t.value = bai(k);
+    t.oninput = () => { (sua.bai ||= {})[k] = t.value; cat(); caoO(t); $('bao-bai').textContent = ''; }; l.append(ten, t); return l; }));
+  document.querySelectorAll('#o-bai textarea').forEach(caoO);
+}
+const ghep = ks => ks.map(bai).filter(x => x?.trim()).join('\n\n');
+async function chep(ks) {
+  const t = ghep(ks);
+  try { await navigator.clipboard.writeText(t); }
+  catch { const o = document.createElement('textarea'); o.value = t; document.body.append(o); o.select(); document.execCommand('copy'); o.remove(); }
+  $('bao-bai').textContent = 'Đã chép, mở chỗ đăng bài rồi dán vào.';
+}
+function phan(viet) {
+  $('viet').hidden = !viet; document.querySelector('.hai').hidden = viet;
+  $('tab-bai').setAttribute('aria-pressed', viet); $('tab-anh').setAttribute('aria-pressed', !viet); if (viet) veBai();
+}
+$('tab-anh').onclick = () => phan(false); $('tab-bai').onclick = () => phan(true);
+$('chep').onclick = () => chep(['tv', 'v', 'ta', 'a']); $('chep-v').onclick = () => chep(['tv', 'v']); $('chep-a').onclick = () => chep(['ta', 'a']);
+$('cu-bai').onclick = () => { delete sua.bai; cat(); veBai(); $('bao-bai').textContent = 'Đã trả bài về như cũ.'; };
 async function chay() {
   const h = location.hash.slice(1), hai = document.querySelector('.hai');
   hai.hidden = !h; $('trong').hidden = !!h; if (!h) return;
@@ -107,8 +147,9 @@ async function chay() {
   try { B = await giai(h); } catch { hai.hidden = true; $('trong').hidden = false; $('trong').textContent = 'Link này bị thiếu hoặc hỏng. Bấm lại link ở cuối bài trong Discord nhé.'; return; }
   goc = JSON.stringify(B.bo); B.hinh = {}; B.cong = Object.fromEntries(Object.entries(B.mang).map(([k, m]) => [k, `Ảnh: ${m[1]}, ${m[2]}`]));
   B.tep = (B.t || 'maume').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24).replace(/^-|-$/g, '') || 'maume';
-  KHOA = 'sua:' + [...h].reduce((p, c) => Math.imul(p, 31) + c.charCodeAt(0) | 0, 7); try { sua = JSON.parse(localStorage.getItem(KHOA)) || {}; } catch { sua = {}; }
-  $('ten').textContent = B.t || 'Sửa chữ trên ảnh'; apDung();
+  KHOA = 'sua:' + [...h].reduce((p, c) => Math.imul(p, 31) + c.charCodeAt(0) | 0, 7); try { sua = JSON.parse(localStorage.getItem(KHOA) || (B.c && localStorage.getItem(B.c))) || {}; } catch { sua = {}; }
+  $('ten').textContent = B.t || 'Sửa bài viết và ảnh'; apDung();
+  if (B.b) { gocBai = tach(); $('tab').hidden = false; $('chep-a').hidden = !gocBai.a; }
   await Promise.all([document.fonts.load('700 40px C', 'Aấ'), document.fonts.load('500 40px C', 'Aấ')]);
   $('nho').replaceChildren(...B.bo.map((_, j) => { const n = document.createElement('button'), c = document.createElement('canvas'); c.width = 270; c.height = 338;
     n.setAttribute('aria-label', 'Ảnh ' + (j + 1)); n.append(c); n.onclick = () => moAnh(j); return n; }));
